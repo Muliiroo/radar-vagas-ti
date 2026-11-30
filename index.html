@@ -16,6 +16,8 @@
       --accent-2: #22c55e;
       --freela: #a855f7;
       --warn: #f59e0b;
+      --gemini: #60a5fa;
+      --danger: #f87171;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -95,12 +97,148 @@
     button.secondary { background: #334155; color: var(--text); }
     button.success { background: var(--accent-2); color: #052e16; }
     button.freela { background: var(--freela); color: #fff; }
+    button.gemini { background: var(--gemini); color: #082f49; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 18px;
     }
+    .card.gemini-card {
+      border-color: #2563eb;
+      box-shadow: inset 0 2px 0 0 var(--gemini);
+    }
+    .gemini-badge {
+      font-size: 0.72rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #172554;
+      border: 1px solid #3b82f6;
+      color: #bfdbfe;
+      font-weight: 600;
+    }
+    .gemini-badge.ready {
+      background: #052e16;
+      border-color: var(--accent-2);
+      color: #bbf7d0;
+    }
+    .gemini-config-box {
+      margin-bottom: 14px;
+      padding: 14px;
+      background: var(--panel-2);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .gemini-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+    .gemini-note a { color: var(--gemini); text-decoration: none; }
+    .gemini-note a:hover { text-decoration: underline; }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--text);
+      margin: 8px 0 0;
+      cursor: pointer;
+    }
+    .checkbox-row input[type="checkbox"] {
+      width: auto;
+      accent-color: var(--gemini);
+    }
+    .analysis-panel {
+      margin-top: 14px;
+      padding: 14px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: grid;
+      gap: 12px;
+    }
+    .fit-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .fit-score {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+    .fit-score.high { color: var(--accent-2); }
+    .fit-score.mid { color: var(--warn); }
+    .fit-score.low { color: var(--danger); }
+    .fit-bar {
+      width: 100%;
+      height: 8px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .fit-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-2);
+      transition: width 0.25s ease;
+    }
+    .fit-bar-fill.mid { background: var(--warn); }
+    .fit-bar-fill.low { background: var(--danger); }
+    .analysis-columns {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .analysis-col {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .analysis-col h3 {
+      font-size: 0.82rem;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .analysis-col ul {
+      padding-left: 16px;
+      font-size: 0.82rem;
+      color: var(--text);
+      display: grid;
+      gap: 4px;
+    }
+    .refine-bar {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      gap: 8px;
+    }
+    .refine-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .refine-chips button {
+      padding: 4px 10px;
+      font-size: 0.76rem;
+    }
+    .refine-custom {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .refine-custom input {
+      flex: 1 1 260px;
+    }
+    .status-msg.error { color: var(--danger); }
     .card h2 { font-size: 1.05rem; margin-bottom: 12px; color: var(--text); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
     .filters {
       display: grid;
@@ -241,6 +379,76 @@
       <div class="status-msg" id="apiStatus"></div>
     </section>
 
+    <section class="card gemini-card">
+      <h2>
+        <span>✨ Assistente Gemini (Análise de Aderência + Proposta IA)</span>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span class="gemini-badge" id="geminiKeyBadge">Configurar API Key</span>
+          <button class="secondary" onclick="toggleGeminiConfig()">⚙️ Configurar Gemini & Perfil</button>
+        </div>
+      </h2>
+
+      <div id="geminiConfigBox" class="gemini-config-box" style="display:none;">
+        <div class="filters">
+          <div>
+            <label>Gemini API Key</label>
+            <input id="geminiApiKey" type="password" placeholder="AIza..." autocomplete="off" />
+          </div>
+          <div>
+            <label>Modelo Gemini</label>
+            <select id="geminiModel">
+              <option value="gemini-4-hydrogen">gemini-4-hydrogen — Rápido e equilibrado (Padrão)</option>
+              <option value="gemini-4-argon">gemini-4-argon — Raciocínio eficiente</option>
+              <option value="gemini-4-neon">gemini-4-neon — Máxima inteligência</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label>Seu Perfil Base (usado pelo Gemini para calcular aderência e gerar propostas)</label>
+          <textarea id="candidateProfile" rows="3"></textarea>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="geminiRememberKey" />
+          <span>Lembrar chave neste navegador via localStorage (caso desmarcado, fica só nesta aba)</span>
+        </label>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+          <button class="gemini" onclick="saveGeminiConfig()">Salvar Config</button>
+          <button class="secondary" onclick="restoreDefaultProfile()">Restaurar perfil padrão</button>
+          <button class="secondary" onclick="clearGeminiKey()">Limpar Chave</button>
+        </div>
+        <p class="gemini-note">
+          Sua chave fica salva apenas localmente no seu navegador e é enviada diretamente à API oficial do Google (<code>generativelanguage.googleapis.com</code>).
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Obter chave no Google AI Studio ↗</a>
+        </p>
+      </div>
+
+      <div style="display:grid;gap:10px;">
+        <div>
+          <label>Descrição da Vaga CLT ou Briefing do Projeto Freela</label>
+          <textarea id="geminiJobInput" rows="4" placeholder="Cole aqui a descrição completa de uma vaga CLT ou o briefing de um projeto freela (Workana, 99Freelas, LinkedIn, Gupy)..."></textarea>
+        </div>
+        <div class="filters" style="margin-bottom:0;">
+          <div>
+            <label>Link da vaga/projeto (opcional — pode ser lido pelo Gemini via URL Context)</label>
+            <input id="geminiJobUrl" placeholder="https://..." />
+          </div>
+          <div style="display:flex;align-items:flex-end;">
+            <label class="checkbox-row" style="margin:0 0 8px;">
+              <input type="checkbox" id="geminiUseUrlContext" checked />
+              <span>Ler conteúdo do link com Gemini URL Context</span>
+            </label>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <button class="gemini" id="btnGeminiAnalyze" onclick="runGeminiAnalysis()">✨ Analisar & Gerar Proposta</button>
+          <button class="secondary" onclick="clearGeminiAnalyzer()">Limpar</button>
+        </div>
+      </div>
+
+      <div class="status-msg" id="geminiStatus"></div>
+      <div id="geminiAnalysisResult" class="analysis-panel" style="display:none;"></div>
+    </section>
+
     <section class="card">
       <h2>
         <span>2. Oportunidades & Projetos (<span id="jobCount">0</span>)</span>
@@ -283,7 +491,7 @@
       <div class="jobs-grid" id="jobsGrid"></div>
     </section>
 
-    <section class="card">
+    <section class="card" id="pitchSection">
       <h2>
         <span>3. Mensagem / Proposta Pronta (Alterna entre CLT e Freela)</span>
         <div style="display:flex;gap:6px;">
@@ -292,9 +500,23 @@
         </div>
       </h2>
       <textarea id="pitchBox" rows="4"></textarea>
-      <div style="margin-top:8px;display:flex;gap:8px;align-items:center;">
+      <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         <button onclick="copyPitch()">Copiar Texto</button>
         <span class="status-msg" id="copyStatus"></span>
+      </div>
+      <div class="refine-bar">
+        <div class="refine-chips">
+          <span style="font-size:0.78rem;color:var(--muted);">Refinar texto com Gemini:</span>
+          <button class="secondary" data-refine-btn onclick="runPitchRefine('Deixe a mensagem mais curta e direta (máximo 3 a 4 linhas).')">Mais curta</button>
+          <button class="secondary" data-refine-btn onclick="runPitchRefine('Destaque mais a parte técnica (diagnóstico, sistemas, dados/planilhas e web).')">Mais técnica</button>
+          <button class="secondary" data-refine-btn onclick="runPitchRefine('Use um tom mais consultivo e colaborativo, focado em entender e resolver o problema.')">Tom consultivo</button>
+          <button class="secondary" data-refine-btn onclick="runPitchRefine('Destaque a experiência de 4 anos e 8 meses na SPDM com sistemas de saúde e alto volume de atendimento.')">Destacar SPDM/Saúde</button>
+        </div>
+        <div class="refine-custom">
+          <input id="refineInput" placeholder="Ou peça um ajuste (ex.: incluir disponibilidade imediata e valor estimado)..." />
+          <button class="gemini" id="btnGeminiRefine" data-refine-btn onclick="runPitchRefine()">✨ Refinar</button>
+        </div>
+        <div class="status-msg" id="refineStatus"></div>
       </div>
     </section>
 
@@ -324,6 +546,7 @@
     </section>
   </div>
 
+  <script src="gemini-assistant.js"></script>
   <script>
     const defaultJobs = [
       {
@@ -427,6 +650,275 @@
     let jobs = JSON.parse(localStorage.getItem("murilo_jobs_v2")) || defaultJobs;
     let applied = JSON.parse(localStorage.getItem("murilo_applied_v1")) || [];
     let currentMode = "ALL";
+    let lastAnalyzedResult = null;
+    let lastPitchInteractionId = null;
+
+    const GEMINI_KEY_LS = "murilo_gemini_key_v1";
+    const GEMINI_KEY_SS = "murilo_gemini_key_session_v1";
+    const GEMINI_MODEL_LS = "murilo_gemini_model_v1";
+    const GEMINI_PROFILE_LS = "murilo_profile_v1";
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeHref(url) {
+      const trimmed = String(url || "").trim();
+      return /^https?:\/\//i.test(trimmed) ? escapeHtml(trimmed) : "#";
+    }
+
+    function getGeminiApiKey() {
+      const inputVal = document.getElementById("geminiApiKey").value.trim();
+      if (inputVal) return inputVal;
+      return (localStorage.getItem(GEMINI_KEY_LS) || sessionStorage.getItem(GEMINI_KEY_SS) || "").trim();
+    }
+
+    function getGeminiModel() {
+      return document.getElementById("geminiModel").value || window.GeminiRadar.DEFAULT_MODEL;
+    }
+
+    function getCandidateProfile() {
+      const val = document.getElementById("candidateProfile").value.trim();
+      return val || window.GeminiRadar.DEFAULT_PROFILE;
+    }
+
+    function updateGeminiKeyBadge() {
+      const badge = document.getElementById("geminiKeyBadge");
+      const hasKey = Boolean(getGeminiApiKey());
+      badge.textContent = hasKey ? "Chave configurada" : "Configurar API Key";
+      badge.className = "gemini-badge" + (hasKey ? " ready" : "");
+    }
+
+    function setStatusMsg(elId, msg, isError = false) {
+      const el = document.getElementById(elId);
+      el.textContent = msg;
+      el.className = "status-msg" + (isError ? " error" : "");
+    }
+
+    function formatUsageSummary(usage, usedUrlContext) {
+      const parts = [];
+      if (usage && typeof usage.total_tokens === "number") {
+        parts.push(`${usage.total_tokens} tokens`);
+      }
+      if (usedUrlContext) {
+        parts.push("link lido via URL Context");
+      }
+      return parts.length ? ` (${parts.join(" • ")})` : "";
+    }
+
+    function toggleGeminiConfig(forceOpen) {
+      const box = document.getElementById("geminiConfigBox");
+      const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : box.style.display === "none";
+      box.style.display = shouldOpen ? "block" : "none";
+    }
+
+    function saveGeminiConfig() {
+      const key = document.getElementById("geminiApiKey").value.trim();
+      const remember = document.getElementById("geminiRememberKey").checked;
+      const model = document.getElementById("geminiModel").value;
+      const profile = document.getElementById("candidateProfile").value.trim() || window.GeminiRadar.DEFAULT_PROFILE;
+
+      localStorage.setItem(GEMINI_MODEL_LS, model);
+      localStorage.setItem(GEMINI_PROFILE_LS, profile);
+      document.getElementById("candidateProfile").value = profile;
+
+      if (key) {
+        if (remember) {
+          localStorage.setItem(GEMINI_KEY_LS, key);
+          sessionStorage.removeItem(GEMINI_KEY_SS);
+        } else {
+          sessionStorage.setItem(GEMINI_KEY_SS, key);
+          localStorage.removeItem(GEMINI_KEY_LS);
+        }
+      } else {
+        localStorage.removeItem(GEMINI_KEY_LS);
+        sessionStorage.removeItem(GEMINI_KEY_SS);
+      }
+
+      updateGeminiKeyBadge();
+      setStatusMsg("geminiStatus", "Configurações do Gemini e perfil salvas localmente.");
+    }
+
+    function clearGeminiKey() {
+      document.getElementById("geminiApiKey").value = "";
+      localStorage.removeItem(GEMINI_KEY_LS);
+      sessionStorage.removeItem(GEMINI_KEY_SS);
+      updateGeminiKeyBadge();
+      setStatusMsg("geminiStatus", "Chave removida do armazenamento local.");
+    }
+
+    function restoreDefaultProfile() {
+      document.getElementById("candidateProfile").value = window.GeminiRadar.DEFAULT_PROFILE;
+      localStorage.setItem(GEMINI_PROFILE_LS, window.GeminiRadar.DEFAULT_PROFILE);
+      setStatusMsg("geminiStatus", "Perfil padrão restaurado.");
+    }
+
+    function initGeminiConfig() {
+      const lsKey = localStorage.getItem(GEMINI_KEY_LS) || "";
+      const ssKey = sessionStorage.getItem(GEMINI_KEY_SS) || "";
+      const savedModel = localStorage.getItem(GEMINI_MODEL_LS) || window.GeminiRadar.DEFAULT_MODEL;
+      const savedProfile = localStorage.getItem(GEMINI_PROFILE_LS) || window.GeminiRadar.DEFAULT_PROFILE;
+
+      document.getElementById("geminiApiKey").value = lsKey || ssKey;
+      document.getElementById("geminiRememberKey").checked = Boolean(lsKey);
+      document.getElementById("geminiModel").value = window.GeminiRadar.MODELS.includes(savedModel)
+        ? savedModel
+        : window.GeminiRadar.DEFAULT_MODEL;
+      document.getElementById("candidateProfile").value = savedProfile;
+      updateGeminiKeyBadge();
+    }
+
+    function ensureGeminiReady(statusId) {
+      if (!getGeminiApiKey()) {
+        toggleGeminiConfig(true);
+        setStatusMsg(statusId, "Informe sua Gemini API Key nas configurações acima para continuar.", true);
+        return false;
+      }
+      return true;
+    }
+
+    function renderAnalysisResult(analysis) {
+      const container = document.getElementById("geminiAnalysisResult");
+      const isFreela = analysis.tipo === "FREELA";
+      const score = analysis.aderencia;
+      const tier = score >= 75 ? "high" : score >= 50 ? "mid" : "low";
+
+      const renderList = (items, emptyMsg) => {
+        if (!items || !items.length) return `<li>${escapeHtml(emptyMsg)}</li>`;
+        return items.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
+      };
+
+      container.innerHTML = `
+        <div class="fit-header">
+          <div>
+            <div class="job-title">${escapeHtml(analysis.cargo)}</div>
+            <div class="job-meta">${escapeHtml(analysis.empresa)}</div>
+            <div class="badges">
+              <span class="badge ${isFreela ? "freela-badge" : ""}">${isFreela ? "FREELA" : "CLT"}</span>
+              <span class="badge">${escapeHtml(analysis.categoria)}</span>
+              <span class="badge">${escapeHtml(analysis.modelo)}</span>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:0.74rem;color:var(--muted);">ADERÊNCIA AO PERFIL</div>
+            <div class="fit-score ${tier}">${score}%</div>
+          </div>
+        </div>
+        <div class="fit-bar">
+          <div class="fit-bar-fill ${tier === "high" ? "" : tier}" style="width:${score}%;"></div>
+        </div>
+        <p style="font-size:0.86rem;color:var(--text);">${escapeHtml(analysis.resumo_fit)}</p>
+        <div class="analysis-columns">
+          <div class="analysis-col">
+            <h3>Pontos Fortes do seu Perfil</h3>
+            <ul>${renderList(analysis.pontos_fortes, "Nenhum destaque específico identificado.")}</ul>
+          </div>
+          <div class="analysis-col">
+            <h3>Lacunas / Pontos de Atenção</h3>
+            <ul>${renderList(analysis.lacunas_ou_alertas, "Sem lacunas críticas detectadas.")}</ul>
+          </div>
+          <div class="analysis-col">
+            <h3>Perguntas Estratégicas</h3>
+            <ul>${renderList(analysis.perguntas_estrategicas, "Nenhuma pergunta sugerida.")}</ul>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <button class="success" onclick="saveAnalyzedJob()">Salvar esta Oportunidade na Lista (Seção 2)</button>
+          <button class="secondary" onclick="scrollToPitchBox()">Ver / Editar Proposta na Seção 3</button>
+        </div>
+      `;
+      container.style.display = "grid";
+    }
+
+    async function runGeminiAnalysis() {
+      if (!ensureGeminiReady("geminiStatus")) return;
+      const btn = document.getElementById("btnGeminiAnalyze");
+      const rawInput = document.getElementById("geminiJobInput").value;
+      const jobUrl = document.getElementById("geminiJobUrl").value.trim();
+      const useUrlContext = document.getElementById("geminiUseUrlContext").checked;
+
+      btn.disabled = true;
+      btn.textContent = "Analisando com Gemini...";
+      setStatusMsg("geminiStatus", `Consultando ${getGeminiModel()} na Interactions API...`);
+
+      try {
+        const result = await window.GeminiRadar.analyzeOpportunity({
+          apiKey: getGeminiApiKey(),
+          model: getGeminiModel(),
+          profile: getCandidateProfile(),
+          rawInput,
+          jobUrl,
+          useUrlContext
+        });
+
+        lastAnalyzedResult = {
+          analysis: result.analysis,
+          url: jobUrl
+        };
+        renderAnalysisResult(result.analysis);
+
+        if (result.analysis.proposta_personalizada) {
+          document.getElementById("pitchBox").value = result.analysis.proposta_personalizada;
+          lastPitchInteractionId = result.interactionId;
+          setStatusMsg(
+            "refineStatus",
+            `Proposta gerada pela análise Gemini (${getGeminiModel()}). Use os botões acima para refinar em sequência.`
+          );
+        }
+
+        setStatusMsg(
+          "geminiStatus",
+          `Análise concluída com ${getGeminiModel()}${formatUsageSummary(result.usage, result.usedUrlContext)}.`
+        );
+      } catch (err) {
+        setStatusMsg("geminiStatus", err.message || "Erro ao analisar oportunidade.", true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✨ Analisar & Gerar Proposta";
+      }
+    }
+
+    function clearGeminiAnalyzer() {
+      document.getElementById("geminiJobInput").value = "";
+      document.getElementById("geminiJobUrl").value = "";
+      document.getElementById("geminiAnalysisResult").style.display = "none";
+      document.getElementById("geminiAnalysisResult").innerHTML = "";
+      lastAnalyzedResult = null;
+      setStatusMsg("geminiStatus", "");
+    }
+
+    function saveAnalyzedJob() {
+      if (!lastAnalyzedResult || !lastAnalyzedResult.analysis) return;
+      const a = lastAnalyzedResult.analysis;
+      const urlVal = /^https?:\/\//i.test(lastAnalyzedResult.url || "") ? lastAnalyzedResult.url : "#";
+      const location = a.modelo.toLowerCase().includes("remoto") ? "Remoto" : "São Paulo";
+
+      jobs.unshift({
+        id: "gem_" + Date.now(),
+        type: a.tipo,
+        company: a.empresa,
+        title: a.cargo,
+        category: a.categoria,
+        model: a.modelo,
+        location,
+        platform: "Análise Gemini",
+        note: `Fit Gemini: ${a.aderencia}% • ${a.resumo_fit}`,
+        url: urlVal
+      });
+
+      localStorage.setItem("murilo_jobs_v2", JSON.stringify(jobs));
+      renderJobs();
+      setStatusMsg("geminiStatus", `Oportunidade "${a.cargo}" salva na Seção 2!`);
+    }
+
+    function scrollToPitchBox() {
+      document.getElementById("pitchSection").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
 
     function buildPitch(type = "CLT", company = "[Nome da Empresa / Cliente]", role = "Suporte Técnico / Sistemas") {
       if (type === "FREELA") {
@@ -436,7 +928,9 @@
     }
 
     function setPitchTemplate(type) {
+      lastPitchInteractionId = null;
       document.getElementById("pitchBox").value = buildPitch(type);
+      setStatusMsg("refineStatus", "");
     }
 
     setPitchTemplate("CLT");
@@ -510,31 +1004,125 @@
       const grid = document.getElementById("jobsGrid");
       grid.innerHTML = filtered.map(j => {
         const isFreela = j.type === "FREELA";
+        const safeId = escapeHtml(j.id);
         return `
         <div class="job-card ${isFreela ? "is-freela" : ""}">
           <div>
-            <div class="job-title">${j.title}</div>
-            <div class="job-meta">${j.company} • ${j.platform}</div>
+            <div class="job-title">${escapeHtml(j.title)}</div>
+            <div class="job-meta">${escapeHtml(j.company)} • ${escapeHtml(j.platform)}</div>
             <div class="badges">
               <span class="badge ${isFreela ? "freela-badge" : ""}">${isFreela ? "FREELA" : "CLT"}</span>
-              <span class="badge">${j.category}</span>
-              <span class="badge">${j.model}</span>
+              <span class="badge">${escapeHtml(j.category)}</span>
+              <span class="badge">${escapeHtml(j.model)}</span>
             </div>
-            <p style="font-size:0.8rem;color:var(--muted);margin-top:8px;">${j.note || ""}</p>
+            <p style="font-size:0.8rem;color:var(--muted);margin-top:8px;">${escapeHtml(j.note || "")}</p>
           </div>
           <div class="job-actions">
-            <a class="${isFreela ? "freela-cta" : ""}" href="${j.url}" target="_blank" rel="noopener">${isFreela ? "Ver Projetos ↗" : "Abrir Vaga ↗"}</a>
-            <button class="secondary" onclick="preparePitch('${j.type}', '${j.company.replace(/'/g, "\\'")}', '${j.title.replace(/'/g, "\\'")}')">Gerar Proposta</button>
-            <button class="success" onclick="markApplied('${j.id}')">Registrar Envio</button>
+            <a class="${isFreela ? "freela-cta" : ""}" href="${safeHref(j.url)}" target="_blank" rel="noopener">${isFreela ? "Ver Projetos ↗" : "Abrir Vaga ↗"}</a>
+            <button class="secondary" onclick="preparePitchById('${safeId}')">Gerar Proposta</button>
+            <button class="gemini" onclick="generateJobPitchWithGemini('${safeId}', this)">✨ Proposta IA</button>
+            <button class="success" onclick="markApplied('${safeId}')">Registrar Envio</button>
           </div>
         </div>
       `}).join("");
     }
 
-    function preparePitch(type, company, title) {
+    function preparePitchById(jobId) {
+      const job = jobs.find(j => j.id === jobId);
+      if (!job) return;
+      lastPitchInteractionId = null;
       const box = document.getElementById("pitchBox");
-      box.value = buildPitch(type, company, title);
+      box.value = buildPitch(job.type, job.company, job.title);
+      setStatusMsg("refineStatus", "");
       copyPitch();
+    }
+
+    async function generateJobPitchWithGemini(jobId, btnEl) {
+      const job = jobs.find(j => j.id === jobId);
+      if (!job) return;
+      if (!ensureGeminiReady("refineStatus")) {
+        document.getElementById("geminiConfigBox").scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+
+      const originalLabel = btnEl ? btnEl.textContent : "✨ Proposta IA";
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = "Gerando...";
+      }
+      setStatusMsg("refineStatus", `Gerando proposta personalizada para "${job.title}" com ${getGeminiModel()}...`);
+
+      try {
+        const result = await window.GeminiRadar.generatePitchForJob({
+          apiKey: getGeminiApiKey(),
+          model: getGeminiModel(),
+          profile: getCandidateProfile(),
+          job
+        });
+        document.getElementById("pitchBox").value = result.text;
+        lastPitchInteractionId = result.interactionId;
+        setStatusMsg(
+          "refineStatus",
+          `Proposta gerada para "${job.company}" com ${getGeminiModel()}${formatUsageSummary(result.usage, false)}. Você pode refinar em sequência abaixo.`
+        );
+        scrollToPitchBox();
+      } catch (err) {
+        setStatusMsg("refineStatus", err.message || "Erro ao gerar proposta com Gemini.", true);
+        scrollToPitchBox();
+      } finally {
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.textContent = originalLabel;
+        }
+      }
+    }
+
+    async function runPitchRefine(presetInstruction) {
+      if (!ensureGeminiReady("refineStatus")) {
+        document.getElementById("geminiConfigBox").scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+
+      const inputEl = document.getElementById("refineInput");
+      const instruction = presetInstruction || inputEl.value.trim();
+      const currentPitch = document.getElementById("pitchBox").value;
+
+      if (!instruction) {
+        setStatusMsg("refineStatus", "Digite um pedido de ajuste ou escolha uma opção rápida acima.", true);
+        return;
+      }
+
+      const refineBtns = document.querySelectorAll("[data-refine-btn]");
+      refineBtns.forEach((b) => { b.disabled = true; });
+      const hadThread = Boolean(lastPitchInteractionId);
+      setStatusMsg(
+        "refineStatus",
+        hadThread
+          ? `Refinando na conversa anterior (${getGeminiModel()})...`
+          : `Refinando texto com ${getGeminiModel()}...`
+      );
+
+      try {
+        const result = await window.GeminiRadar.refinePitch({
+          apiKey: getGeminiApiKey(),
+          model: getGeminiModel(),
+          profile: getCandidateProfile(),
+          currentPitch,
+          instruction,
+          previousInteractionId: lastPitchInteractionId
+        });
+        document.getElementById("pitchBox").value = result.text;
+        lastPitchInteractionId = result.interactionId;
+        if (!presetInstruction) inputEl.value = "";
+        setStatusMsg(
+          "refineStatus",
+          `Texto refinado (${hadThread ? "thread contínua via previous_interaction_id" : "nova interação"})${formatUsageSummary(result.usage, false)}.`
+        );
+      } catch (err) {
+        setStatusMsg("refineStatus", err.message || "Erro ao refinar mensagem.", true);
+      } finally {
+        refineBtns.forEach((b) => { b.disabled = false; });
+      }
     }
 
     function copyPitch() {
@@ -568,13 +1156,13 @@
       const tbody = document.getElementById("trackerBody");
       tbody.innerHTML = applied.map((a, idx) => `
         <tr>
-          <td>${a.date}</td>
-          <td>${a.company}</td>
-          <td>${a.title}</td>
-          <td>${a.category}</td>
-          <td>${a.model}</td>
-          <td>${a.platform}</td>
-          <td>${a.status}</td>
+          <td>${escapeHtml(a.date)}</td>
+          <td>${escapeHtml(a.company)}</td>
+          <td>${escapeHtml(a.title)}</td>
+          <td>${escapeHtml(a.category)}</td>
+          <td>${escapeHtml(a.model)}</td>
+          <td>${escapeHtml(a.platform)}</td>
+          <td>${escapeHtml(a.status)}</td>
           <td><button class="secondary" style="padding:3px 8px;font-size:0.75rem;" onclick="removeApplied(${idx})">Remover</button></td>
         </tr>
       `).join("");
@@ -685,6 +1273,7 @@
       document.getElementById("timerBtn").textContent = "Iniciar";
     }
 
+    initGeminiConfig();
     updatePortalLinks();
     renderJobs();
     renderTracker();
