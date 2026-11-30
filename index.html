@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Radar de Vagas TI — Microbloco 2 (Suporte & Sistemas)</title>
+  <title>Radar de Vagas & Freelas TI — Microbloco 2</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -14,8 +14,8 @@
       --muted: #94a3b8;
       --accent: #38bdf8;
       --accent-2: #22c55e;
+      --freela: #a855f7;
       --warn: #f59e0b;
-      --danger: #ef4444;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -39,6 +39,37 @@
     }
     header h1 { font-size: 1.35rem; color: var(--accent); }
     header p { font-size: 0.9rem; color: var(--muted); }
+    .mode-switch {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .mode-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mode-btn.active-clt {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+    }
+    .mode-btn.active-freela {
+      background: var(--freela);
+      color: #fff;
+      border-color: var(--freela);
+    }
+    .mode-btn.active-all {
+      background: var(--accent-2);
+      color: #052e16;
+      border-color: var(--accent-2);
+    }
     .timer-box {
       background: var(--panel-2);
       border: 1px solid var(--border);
@@ -63,14 +94,14 @@
     button:hover { opacity: 0.9; }
     button.secondary { background: #334155; color: var(--text); }
     button.success { background: var(--accent-2); color: #052e16; }
-    button.warn { background: var(--warn); color: #451a03; }
+    button.freela { background: var(--freela); color: #fff; }
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 18px;
     }
-    .card h2 { font-size: 1.05rem; margin-bottom: 12px; color: var(--text); display: flex; justify-content: space-between; align-items: center; }
+    .card h2 { font-size: 1.05rem; margin-bottom: 12px; color: var(--text); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
     .filters {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
@@ -98,6 +129,10 @@
       font-size: 0.83rem;
       font-weight: 600;
     }
+    .portal-links a.freela-link {
+      color: #d8b4fe;
+      border-color: #6b21a8;
+    }
     .portal-links a:hover { border-color: var(--accent); }
     .jobs-grid {
       display: grid;
@@ -114,6 +149,7 @@
       justify-content: space-between;
       gap: 10px;
     }
+    .job-card.is-freela { border-left: 3px solid var(--freela); }
     .job-title { font-weight: 700; font-size: 0.98rem; color: #fff; }
     .job-meta { font-size: 0.82rem; color: var(--muted); }
     .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
@@ -125,6 +161,11 @@
       border: 1px solid var(--border);
       color: var(--accent);
     }
+    .badge.freela-badge {
+      color: #e9d5ff;
+      border-color: #7e22ce;
+      background: #2e1065;
+    }
     .job-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .job-actions button, .job-actions a {
       font-size: 0.78rem;
@@ -133,6 +174,7 @@
       text-decoration: none;
     }
     .job-actions a { background: var(--accent); color: #082f49; font-weight: 600; }
+    .job-actions a.freela-cta { background: var(--freela); color: #fff; }
     table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
     th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
     th { color: var(--muted); font-weight: 600; }
@@ -143,8 +185,13 @@
   <div class="container">
     <header>
       <div>
-        <h1>Radar de Vagas TI — Microbloco 2</h1>
-        <p>Foco: Suporte Técnico N1 • Help Desk • Suporte a Sistemas & Implantação (SP / Remoto)</p>
+        <h1>Radar de Vagas & Freelas TI — Microbloco 2</h1>
+        <p>Suporte Técnico N1 • Help Desk • Sistemas & Implantação • Projetos Freelance</p>
+        <div class="mode-switch">
+          <button id="btnModeAll" class="mode-btn active-all" onclick="setMode('ALL')">Tudo (CLT + Freelas)</button>
+          <button id="btnModeClt" class="mode-btn" onclick="setMode('CLT')">Vagas Fixas (CLT)</button>
+          <button id="btnModeFreela" class="mode-btn" onclick="setMode('FREELA')">Somente Freelas / Projetos</button>
+        </div>
       </div>
       <div class="timer-box">
         <div>
@@ -157,16 +204,16 @@
     </header>
 
     <section class="card">
-      <h2>1. Busca Rápida nos Portais por Recência</h2>
+      <h2>1. Busca Rápida nos Portais & Plataformas de Freela</h2>
       <div class="filters">
         <div>
-          <label>Cargo / Palavra-chave</label>
+          <label>Frente / Especialidade</label>
           <select id="roleSelect" onchange="updatePortalLinks(); renderJobs();">
-            <option value="ALL">Todas as Frentes (Suporte & Sistemas)</option>
-            <option value="Suporte Técnico Júnior">Suporte Técnico Júnior</option>
-            <option value="Suporte Técnico N1">Suporte Técnico N1 / Help Desk</option>
+            <option value="ALL">Todas as Frentes</option>
+            <option value="Suporte Técnico Júnior">Suporte Técnico N1 / Help Desk</option>
             <option value="Suporte de Sistemas">Suporte de Sistemas / Implantação</option>
-            <option value="Analista de QA Júnior">Analista de QA Júnior (Secundário)</option>
+            <option value="Freela Suporte TI">Freela: Suporte Remoto / Atendimento / Planilhas</option>
+            <option value="Freela Web HTML">Freela: Landing Pages / HTML, CSS & JS</option>
           </select>
         </div>
         <div>
@@ -178,7 +225,7 @@
           </select>
         </div>
         <div>
-          <label>Recência no LinkedIn</label>
+          <label>Recência (Portais CLT)</label>
           <select id="timeSelect" onchange="updatePortalLinks()">
             <option value="r86400">Últimas 24 horas</option>
             <option value="r259200">Últimos 3 dias</option>
@@ -188,7 +235,7 @@
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
         <button onclick="openTopPortals()">Abrir Top 3 Portais Agora</button>
-        <button class="success" onclick="fetchLiveJobs()">Buscar Novas Vagas Online (APIs)</button>
+        <button class="success" onclick="fetchLiveJobs()">Buscar Novas Oportunidades Online (APIs)</button>
       </div>
       <div class="portal-links" id="portalLinks"></div>
       <div class="status-msg" id="apiStatus"></div>
@@ -196,20 +243,28 @@
 
     <section class="card">
       <h2>
-        <span>2. Oportunidades Selecionadas & Feed Ao Vivo (<span id="jobCount">0</span>)</span>
-        <button class="secondary" onclick="toggleAddForm()">+ Adicionar Vaga Manual</button>
+        <span>2. Oportunidades & Projetos (<span id="jobCount">0</span>)</span>
+        <button class="secondary" onclick="toggleAddForm()">+ Adicionar Vaga / Freela Manual</button>
       </h2>
 
       <div id="addForm" style="display:none;margin-bottom:16px;padding:12px;background:var(--panel-2);border-radius:8px;border:1px solid var(--border);">
         <div class="filters">
-          <div><label>Empresa</label><input id="newCompany" placeholder="Ex.: Totvs" /></div>
-          <div><label>Cargo</label><input id="newTitle" placeholder="Ex.: Analista de Suporte N1" /></div>
+          <div>
+            <label>Tipo</label>
+            <select id="newType">
+              <option value="CLT">Vaga CLT</option>
+              <option value="FREELA">Projeto Freela</option>
+            </select>
+          </div>
+          <div><label>Empresa / Cliente</label><input id="newCompany" placeholder="Ex.: Workana / Cliente Web" /></div>
+          <div><label>Cargo / Escopo</label><input id="newTitle" placeholder="Ex.: Criação de Landing Page HTML" /></div>
           <div>
             <label>Frente</label>
             <select id="newCategory">
               <option value="Suporte Técnico / Help Desk">Suporte Técnico / Help Desk</option>
               <option value="Suporte a Sistemas / Implantação">Suporte a Sistemas / Implantação</option>
-              <option value="QA / Testes">QA / Testes</option>
+              <option value="Freela Suporte / Dados">Freela Suporte / Dados</option>
+              <option value="Freela Web (HTML/CSS/JS)">Freela Web (HTML/CSS/JS)</option>
             </select>
           </div>
           <div>
@@ -220,7 +275,7 @@
               <option value="Presencial (SP)">Presencial (SP)</option>
             </select>
           </div>
-          <div><label>Link da Vaga</label><input id="newUrl" placeholder="https://..." /></div>
+          <div><label>Link</label><input id="newUrl" placeholder="https://..." /></div>
         </div>
         <button class="success" onclick="addManualJob()">Salvar na Lista</button>
       </div>
@@ -229,17 +284,23 @@
     </section>
 
     <section class="card">
-      <h2>3. Mensagem de Apresentação Pronta (Personalizada)</h2>
+      <h2>
+        <span>3. Mensagem / Proposta Pronta (Alterna entre CLT e Freela)</span>
+        <div style="display:flex;gap:6px;">
+          <button class="secondary" style="padding:4px 10px;font-size:0.78rem;" onclick="setPitchTemplate('CLT')">Modelo CLT</button>
+          <button class="freela" style="padding:4px 10px;font-size:0.78rem;" onclick="setPitchTemplate('FREELA')">Modelo Proposta Freela</button>
+        </div>
+      </h2>
       <textarea id="pitchBox" rows="4"></textarea>
       <div style="margin-top:8px;display:flex;gap:8px;align-items:center;">
-        <button onclick="copyPitch()">Copiar Mensagem</button>
+        <button onclick="copyPitch()">Copiar Texto</button>
         <span class="status-msg" id="copyStatus"></span>
       </div>
     </section>
 
     <section class="card">
       <h2>
-        <span>4. Rastreador de Candidaturas (<span id="appliedCount">0</span> enviadas)</span>
+        <span>4. Rastreador de Envios & Propostas (<span id="appliedCount">0</span> registrados)</span>
         <button class="success" onclick="exportTSV()">Copiar TSV para Google Sheets</button>
       </h2>
       <div style="overflow-x:auto;">
@@ -247,8 +308,8 @@
           <thead>
             <tr>
               <th>Data</th>
-              <th>Empresa</th>
-              <th>Cargo</th>
+              <th>Empresa / Cliente</th>
+              <th>Cargo / Projeto</th>
               <th>Frente</th>
               <th>Modelo</th>
               <th>Plataforma</th>
@@ -266,7 +327,56 @@
   <script>
     const defaultJobs = [
       {
+        id: "f1",
+        type: "FREELA",
+        company: "Workana — Projetos TI & Suporte",
+        title: "Suporte Técnico Remoto, Atendimento & Organização de Sistemas",
+        category: "Freela Suporte / Dados",
+        model: "Remoto",
+        location: "Remoto",
+        platform: "Workana",
+        note: "Projetos pontuais ou recorrentes de suporte ao cliente e triagem",
+        url: "https://www.workana.com/jobs?category=it-programming&query=suporte"
+      },
+      {
+        id: "f2",
+        type: "FREELA",
+        company: "99Freelas — Desenvolvimento & Web",
+        title: "Criação de Páginas HTML/CSS/JS, Ajustes de Layout & Formulários",
+        category: "Freela Web (HTML/CSS/JS)",
+        model: "Remoto",
+        location: "Remoto",
+        platform: "99Freelas",
+        note: "Demandas rápidas de front-end básico e landing pages",
+        url: "https://www.99freelas.com.br/projects?q=html+css"
+      },
+      {
+        id: "f3",
+        type: "FREELA",
+        company: "99Freelas — Suporte & Planilhas",
+        title: "Automação de Planilhas Excel / Google Sheets & Cadastro em Sistemas",
+        category: "Freela Suporte / Dados",
+        model: "Remoto",
+        location: "Remoto",
+        platform: "99Freelas",
+        note: "Projetos curtos para gerar renda extra rápida",
+        url: "https://www.99freelas.com.br/projects?q=planilha+excel"
+      },
+      {
+        id: "f4",
+        type: "FREELA",
+        company: "GetNinjas / Freelancer.com",
+        title: "Consultoria & Suporte Técnico N1 / Configuração Remota",
+        category: "Freela Suporte / Dados",
+        model: "Remoto",
+        location: "Remoto",
+        platform: "Freelancer.com",
+        note: "Chamados avulsos de suporte técnico e orientação ao usuário",
+        url: "https://www.freelancer.com/jobs/technical-support/"
+      },
+      {
         id: "j1",
+        type: "CLT",
         company: "Maxtrack",
         title: "Analista de Suporte JR – Atendimento",
         category: "Suporte Técnico / Help Desk",
@@ -278,6 +388,7 @@
       },
       {
         id: "j2",
+        type: "CLT",
         company: "Nexdom Healthtech",
         title: "Analista de Suporte Sistemas Jr",
         category: "Suporte a Sistemas / Implantação",
@@ -289,6 +400,7 @@
       },
       {
         id: "j3",
+        type: "CLT",
         company: "Tech For TI",
         title: "Técnico de Suporte N1 (12x36 Diurno)",
         category: "Suporte Técnico / Help Desk",
@@ -300,6 +412,7 @@
       },
       {
         id: "j4",
+        type: "CLT",
         company: "WBA Software Corporativo",
         title: "Analista de Suporte Técnico Júnior",
         category: "Suporte a Sistemas / Implantação",
@@ -308,58 +421,67 @@
         platform: "LinkedIn",
         note: "Suporte a software corporativo + noções de SQL",
         url: "https://www.linkedin.com/jobs/search/?keywords=WBA%20Software%20Analista%20de%20Suporte%20T%C3%A9cnico%20J%C3%BAnior&location=S%C3%A3o%20Paulo%2C%20Brasil"
-      },
-      {
-        id: "j5",
-        company: "Positivo S+",
-        title: "Técnico de Suporte Jr.",
-        category: "Suporte Técnico / Help Desk",
-        model: "Presencial (SP)",
-        location: "São Paulo",
-        platform: "LinkedIn",
-        note: "Entrada N1 clássica com foco em comunicação e diagnóstico",
-        url: "https://www.linkedin.com/jobs/search/?keywords=Positivo%20T%C3%A9cnico%20de%20Suporte%20Jr&location=S%C3%A3o%20Paulo%2C%20Brasil"
-      },
-      {
-        id: "j6",
-        company: "Linx / StoneCo",
-        title: "Analista de Suporte de Sistemas Júnior",
-        category: "Suporte a Sistemas / Implantação",
-        model: "Híbrido (SP)",
-        location: "São Paulo",
-        platform: "Gupy",
-        note: "Atendimento a usuários de ERP/PDV e investigação de chamados",
-        url: "https://portal.gupy.io/job-search/term=Suporte%20de%20Sistemas%20J%C3%BAnior"
       }
     ];
 
-    let jobs = JSON.parse(localStorage.getItem("murilo_jobs_v1")) || defaultJobs;
+    let jobs = JSON.parse(localStorage.getItem("murilo_jobs_v2")) || defaultJobs;
     let applied = JSON.parse(localStorage.getItem("murilo_applied_v1")) || [];
+    let currentMode = "ALL";
 
-    function buildPitch(company = "[Nome da Empresa]", role = "Suporte Técnico / Sistemas") {
+    function buildPitch(type = "CLT", company = "[Nome da Empresa / Cliente]", role = "Suporte Técnico / Sistemas") {
+      if (type === "FREELA") {
+        return `Olá! Tudo bem? Sou formado em Análise e Desenvolvimento de Sistemas (ADS - FMU, conclusão dez/2026) e tenho mais de 4 anos de experiência prática com atendimento ao usuário, tratamento de ocorrências em sistemas, organização de dados/planilhas e desenvolvimento web (HTML, CSS e JavaScript). Tenho disponibilidade imediata para assumir o projeto "${role}" (${company}) com comunicação clara, entregas organizadas e foco total na resolução rápida da sua demanda. Podemos alinhar os detalhes do escopo e prazo?`;
+      }
       return `Olá! Estou concluindo agora em dezembro de 2026 a graduação em Análise e Desenvolvimento de Sistemas (ADS) pela FMU, com disponibilidade imediata e integral para atuar em horário comercial (CLT). Tenho 4 anos e 8 meses de experiência na SPDM com atendimento de alto volume ao público e registro, análise e tratamento de ocorrências no sistema da Secretaria de Saúde de São Paulo — vivência que me deu agilidade no diagnóstico de problemas, clareza na comunicação com o usuário e organização sob pressão. Tenho grande interesse na oportunidade de ${role} na ${company} e fico à disposição para conversar.`;
     }
 
-    document.getElementById("pitchBox").value = buildPitch();
+    function setPitchTemplate(type) {
+      document.getElementById("pitchBox").value = buildPitch(type);
+    }
+
+    setPitchTemplate("CLT");
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById("btnModeAll").className = "mode-btn" + (mode === "ALL" ? " active-all" : "");
+      document.getElementById("btnModeClt").className = "mode-btn" + (mode === "CLT" ? " active-clt" : "");
+      document.getElementById("btnModeFreela").className = "mode-btn" + (mode === "FREELA" ? " active-freela" : "");
+      if (mode === "FREELA") setPitchTemplate("FREELA");
+      if (mode === "CLT") setPitchTemplate("CLT");
+      updatePortalLinks();
+      renderJobs();
+    }
 
     function updatePortalLinks() {
       const roleVal = document.getElementById("roleSelect").value;
-      const query = roleVal === "ALL" ? "Suporte Técnico Júnior" : roleVal;
       const locVal = document.getElementById("locSelect").value;
       const loc = locVal === "Remoto" ? "Brasil" : "São Paulo, Brasil";
       const tpr = document.getElementById("timeSelect").value;
       const wt = locVal === "Remoto" ? "&f_WT=2" : "";
 
-      const portals = [
-        { name: "LinkedIn (Filtrado)", url: `https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(query)}&location=${encodeURIComponent(loc)}&f_TPR=${tpr}${wt}` },
-        { name: "Gupy", url: `https://portal.gupy.io/job-search/term=${encodeURIComponent(query)}` },
-        { name: "Vagas.com.br", url: `https://www.vagas.com.br/vagas-de-${query.toLowerCase().replace(/\s+/g, "-")}` },
-        { name: "Indeed Brasil", url: `https://br.indeed.com/jobs?q=${encodeURIComponent(query)}&l=${encodeURIComponent(loc)}&fromage=3` },
-        { name: "InfoJobs", url: `https://www.infojobs.com.br/empregos.aspx?palabra=${encodeURIComponent(query)}` }
+      const cltQuery = roleVal === "ALL" || roleVal.startsWith("Freela") ? "Suporte Técnico Júnior" : roleVal;
+      const freelaQuery = roleVal === "Freela Web HTML" ? "html css javascript" : "suporte";
+
+      const cltPortals = [
+        { name: "LinkedIn CLT (Filtrado)", url: `https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(cltQuery)}&location=${encodeURIComponent(loc)}&f_TPR=${tpr}${wt}`, freela: false },
+        { name: "Gupy", url: `https://portal.gupy.io/job-search/term=${encodeURIComponent(cltQuery)}`, freela: false },
+        { name: "Vagas.com.br", url: `https://www.vagas.com.br/vagas-de-${cltQuery.toLowerCase().replace(/\s+/g, "-")}`, freela: false }
       ];
 
+      const freelaPortals = [
+        { name: "Workana (Projetos TI)", url: `https://www.workana.com/jobs?category=it-programming&query=${encodeURIComponent(freelaQuery)}`, freela: true },
+        { name: "99Freelas (Projetos)", url: `https://www.99freelas.com.br/projects?q=${encodeURIComponent(freelaQuery)}`, freela: true },
+        { name: "Freelancer.com (Remoto)", url: `https://www.freelancer.com/jobs/${freelaQuery === "suporte" ? "technical-support" : "html"}/`, freela: true },
+        { name: "LinkedIn (Contrato / Temporário)", url: `https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(cltQuery)}&location=${encodeURIComponent(loc)}&f_JT=C`, freela: true }
+      ];
+
+      let portals = [];
+      if (currentMode === "CLT") portals = cltPortals;
+      else if (currentMode === "FREELA") portals = freelaPortals;
+      else portals = [...freelaPortals.slice(0, 3), ...cltPortals.slice(0, 2)];
+
       const container = document.getElementById("portalLinks");
-      container.innerHTML = portals.map(p => `<a href="${p.url}" target="_blank" rel="noopener">${p.name} ↗</a>`).join("");
+      container.innerHTML = portals.map(p => `<a class="${p.freela ? "freela-link" : ""}" href="${p.url}" target="_blank" rel="noopener">${p.name} ↗</a>`).join("");
       window.topThreeUrls = portals.slice(0, 3).map(p => p.url);
     }
 
@@ -372,41 +494,46 @@
       const locVal = document.getElementById("locSelect").value;
 
       const filtered = jobs.filter(j => {
+        const matchMode = currentMode === "ALL" || j.type === currentMode;
         const matchRole = roleVal === "ALL" ||
-          (roleVal.includes("QA") && j.category.includes("QA")) ||
+          (roleVal === "Freela Web HTML" && j.category.includes("Web")) ||
+          (roleVal === "Freela Suporte TI" && j.category.includes("Freela Suporte")) ||
           (roleVal.includes("Sistemas") && j.category.includes("Sistemas")) ||
-          (roleVal.includes("Suporte") && j.category.includes("Suporte"));
+          (roleVal.includes("Suporte Técnico") && j.category.includes("Suporte Técnico"));
         const matchLoc = locVal === "ALL" ||
           (locVal === "Remoto" && j.model.toLowerCase().includes("remoto")) ||
           (locVal === "São Paulo" && j.location.toLowerCase().includes("são paulo"));
-        return matchRole && matchLoc;
+        return matchMode && matchRole && matchLoc;
       });
 
       document.getElementById("jobCount").textContent = filtered.length;
       const grid = document.getElementById("jobsGrid");
-      grid.innerHTML = filtered.map(j => `
-        <div class="job-card">
+      grid.innerHTML = filtered.map(j => {
+        const isFreela = j.type === "FREELA";
+        return `
+        <div class="job-card ${isFreela ? "is-freela" : ""}">
           <div>
             <div class="job-title">${j.title}</div>
             <div class="job-meta">${j.company} • ${j.platform}</div>
             <div class="badges">
+              <span class="badge ${isFreela ? "freela-badge" : ""}">${isFreela ? "FREELA" : "CLT"}</span>
               <span class="badge">${j.category}</span>
               <span class="badge">${j.model}</span>
             </div>
             <p style="font-size:0.8rem;color:var(--muted);margin-top:8px;">${j.note || ""}</p>
           </div>
           <div class="job-actions">
-            <a href="${j.url}" target="_blank" rel="noopener">Abrir Vaga ↗</a>
-            <button class="secondary" onclick="preparePitch('${j.company.replace(/'/g, "\\'")}', '${j.title.replace(/'/g, "\\'")}')">Gerar Mensagem</button>
+            <a class="${isFreela ? "freela-cta" : ""}" href="${j.url}" target="_blank" rel="noopener">${isFreela ? "Ver Projetos ↗" : "Abrir Vaga ↗"}</a>
+            <button class="secondary" onclick="preparePitch('${j.type}', '${j.company.replace(/'/g, "\\'")}', '${j.title.replace(/'/g, "\\'")}')">Gerar Proposta</button>
             <button class="success" onclick="markApplied('${j.id}')">Registrar Envio</button>
           </div>
         </div>
-      `).join("");
+      `}).join("");
     }
 
-    function preparePitch(company, title) {
+    function preparePitch(type, company, title) {
       const box = document.getElementById("pitchBox");
-      box.value = buildPitch(company, title);
+      box.value = buildPitch(type, company, title);
       copyPitch();
     }
 
@@ -414,7 +541,7 @@
       const box = document.getElementById("pitchBox");
       box.select();
       navigator.clipboard.writeText(box.value);
-      document.getElementById("copyStatus").textContent = "Mensagem copiada para a área de transferência!";
+      document.getElementById("copyStatus").textContent = "Texto copiado para a área de transferência!";
       setTimeout(() => document.getElementById("copyStatus").textContent = "", 3000);
     }
 
@@ -429,7 +556,7 @@
         category: job.category,
         model: job.model,
         platform: job.platform,
-        status: "Enviado",
+        status: job.type === "FREELA" ? "Proposta Enviada" : "Enviado",
         note: job.note || ""
       });
       localStorage.setItem("murilo_applied_v1", JSON.stringify(applied));
@@ -461,7 +588,7 @@
 
     function exportTSV() {
       if (!applied.length) {
-        document.getElementById("exportStatus").textContent = "Nenhuma candidatura registrada ainda.";
+        document.getElementById("exportStatus").textContent = "Nenhum registro ainda.";
         return;
       }
       const lines = applied.map(a => [a.date, a.company, a.title, a.category, a.model, a.platform, a.status, a.note].join("\t"));
@@ -476,50 +603,53 @@
     }
 
     function addManualJob() {
+      const type = document.getElementById("newType").value;
       const company = document.getElementById("newCompany").value.trim();
       const title = document.getElementById("newTitle").value.trim();
       if (!company || !title) return;
       jobs.unshift({
         id: "m_" + Date.now(),
+        type,
         company,
         title,
         category: document.getElementById("newCategory").value,
         model: document.getElementById("newModel").value,
         location: document.getElementById("newModel").value.includes("Remoto") ? "Remoto" : "São Paulo",
         platform: "Manual",
-        note: "Adicionada manualmente",
+        note: type === "FREELA" ? "Projeto freela adicionado manualmente" : "Vaga adicionada manualmente",
         url: document.getElementById("newUrl").value.trim() || "#"
       });
-      localStorage.setItem("murilo_jobs_v1", JSON.stringify(jobs));
+      localStorage.setItem("murilo_jobs_v2", JSON.stringify(jobs));
       renderJobs();
       toggleAddForm();
     }
 
     async function fetchLiveJobs() {
       const status = document.getElementById("apiStatus");
-      status.textContent = "Buscando vagas remotas recentes na API Remotive...";
+      status.textContent = "Buscando oportunidades remotas recentes na API Remotive...";
       try {
         const res = await fetch("https://remotive.com/api/remote-jobs?category=customer-support&limit=6");
         const data = await res.json();
         const incoming = (data.jobs || []).map(item => ({
           id: "rem_" + item.id,
+          type: (item.job_type || "").toLowerCase().includes("contract") || (item.job_type || "").toLowerCase().includes("freelance") ? "FREELA" : "CLT",
           company: item.company_name,
           title: item.title,
           category: "Suporte Técnico / Help Desk",
           model: "Remoto",
           location: "Remoto",
           platform: "Remotive API",
-          note: item.candidate_required_location || "Remoto internacional",
+          note: `${item.job_type || "Remoto"} • ${item.candidate_required_location || "Internacional"}`,
           url: item.url
         }));
         const existingIds = new Set(jobs.map(j => j.id));
         const fresh = incoming.filter(i => !existingIds.has(i.id));
         jobs = [...fresh, ...jobs];
-        localStorage.setItem("murilo_jobs_v1", JSON.stringify(jobs));
+        localStorage.setItem("murilo_jobs_v2", JSON.stringify(jobs));
         renderJobs();
-        status.textContent = `${fresh.length} novas vagas adicionadas à lista!`;
+        status.textContent = `${fresh.length} novas oportunidades adicionadas à lista!`;
       } catch (e) {
-        status.textContent = "Não foi possível consultar a API externa agora (bloqueio de rede/CORS). Use os links dos portais acima.";
+        status.textContent = "Não foi possível consultar a API externa agora. Use os links diretos das plataformas acima.";
       }
     }
 
